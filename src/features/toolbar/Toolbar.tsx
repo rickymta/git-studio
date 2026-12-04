@@ -9,6 +9,7 @@ import {
   GitBranchPlus,
   GitPullRequest,
   Redo2,
+  RefreshCw,
   Search,
   SquareTerminal,
   Undo2,
@@ -231,8 +232,7 @@ export function Toolbar() {
 
   // The Pull button runs the operation picked in its menu (else the Pull Strategy setting).
   const action: PullAction = pullAction ?? settings?.pullMode ?? 'merge';
-  const runPull = (a: PullAction) =>
-    track('pull', RUN_LABEL[a](), () => (a === 'fetch' ? A.fetchAll() : A.pull({ mode: a })));
+  const runPull = (a: PullAction) => track('pull', RUN_LABEL[a](), () => A.pull({ mode: a }));
 
   const pushMenu: MenuItem[] = [
     ...remotes.map((r) => ({
@@ -291,6 +291,7 @@ export function Toolbar() {
             canPull={!!st.branch}
             disabled={!!busy}
             onRun={runPull}
+            onFetch={() => track('pull', t('Fetch all'), () => A.fetchAll())}
             onPullFrom={(r) =>
               track('pull', t('Pull ← {name}', { name: r }), () => A.pull({ remote: r }))
             }
@@ -402,14 +403,12 @@ export function Toolbar() {
 
 /** Short names shown on the Pull button while each one runs. */
 const RUN_LABEL: Record<PullAction, () => string> = {
-  fetch: () => t('Fetch all'),
   merge: () => t('Pull'),
   'ff-only': () => t('Pull (ff-only)'),
   rebase: () => t('Pull (rebase)'),
 };
 
 const PULL_LABEL: Record<PullAction, () => string> = {
-  fetch: () => t('Fetch all'),
   merge: () => t('Pull (fast-forward if possible)'),
   'ff-only': () => t('Pull (fast-forward only)'),
   rebase: () => t('Pull (rebase)'),
@@ -426,6 +425,7 @@ function PullMenu({
   canPull,
   disabled,
   onRun,
+  onFetch,
   onPullFrom,
 }: {
   action: PullAction;
@@ -435,6 +435,8 @@ function PullMenu({
   /** Something is running: the operations wait. */
   disabled: boolean;
   onRun: (a: PullAction) => void;
+  /** Fetch every remote now; clicking Pull still pulls. */
+  onFetch: () => void;
   onPullFrom: (remote: string) => void;
 }) {
   const setAction = usePullAction((s) => s.set);
@@ -460,7 +462,7 @@ function PullMenu({
               <DropdownMenu.RadioItem
                 key={a}
                 value={a}
-                disabled={disabled || (a !== 'fetch' && !canPull)}
+                disabled={disabled || !canPull}
                 // On every pick, the current one included (Radix only reports changes).
                 onSelect={() => {
                   setAction(a);
@@ -483,6 +485,11 @@ function PullMenu({
               </DropdownMenu.RadioItem>
             ))}
           </DropdownMenu.RadioGroup>
+          <DropdownMenu.Separator className="my-1 h-px bg-border" />
+          <DropdownMenu.Item disabled={disabled} onSelect={onFetch} className={item}>
+            <RefreshCw className="size-3.5 shrink-0 text-muted-foreground" />
+            <span className="min-w-0 flex-1 truncate">{t('Fetch all')}</span>
+          </DropdownMenu.Item>
           {remotes.length > 0 && (
             <>
               <DropdownMenu.Separator className="my-1 h-px bg-border" />
