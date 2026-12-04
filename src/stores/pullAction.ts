@@ -3,11 +3,15 @@
 
 import { create } from 'zustand';
 
-/** `null`: follow the Pull Strategy setting (Preferences → General). */
-export type PullAction = 'fetch' | 'merge' | 'ff-only' | 'rebase';
+/**
+ * How clicking Pull pulls; `null`: follow the Pull Strategy setting (Preferences → General).
+ * Always a pull: Fetch all is in the menu but runs once, so the button never only fetches while
+ * it says Pull. A `fetch` saved by older versions is ignored.
+ */
+export type PullAction = 'merge' | 'ff-only' | 'rebase';
 
 const KEY = 'gitstudio.pullAction';
-const ACTIONS: PullAction[] = ['fetch', 'merge', 'ff-only', 'rebase'];
+const ACTIONS: PullAction[] = ['merge', 'ff-only', 'rebase'];
 
 function load(): PullAction | null {
   try {
