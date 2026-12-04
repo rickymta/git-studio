@@ -2,6 +2,12 @@
 
 Các thay đổi đáng chú ý của GitStudio. File này do `pnpm release` cập nhật.
 
+## v1.0.8 - 2026-12-04
+
+Thay đổi từ v1.0.7.
+
+- fix(toolbar): the Pull button always pulls (21e554f)
+
 ## v1.0.7 - 2026-11-27
 
 Thay đổi từ v1.0.6.
