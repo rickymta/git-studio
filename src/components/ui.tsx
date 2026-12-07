@@ -145,6 +145,22 @@ export type MenuItem =
       items?: MenuItem[];
     };
 
+/**
+ * Where the last context menu was opened. On macOS the menu opens as the right button goes
+ * down, so letting go of it lands on whatever item is now under the pointer, and Radix picks
+ * an item on a release that did not start on it: a right-click ran the first item (Pull…).
+ * A release of the right button near where the menu opened is that click ending, not a pick;
+ * pressing, moving to an item and letting go still picks it, as in native macOS menus.
+ */
+let menuOpenedAt: { x: number; y: number } | null = null;
+const RELEASE_SLOP_PX = 8;
+
+/** The right button let go where it was pressed to open the menu: not a choice of item. */
+function isOpeningRelease(e: { button: number; clientX: number; clientY: number }) {
+  if (e.button !== 2 || !menuOpenedAt) return false;
+  return Math.hypot(e.clientX - menuOpenedAt.x, e.clientY - menuOpenedAt.y) < RELEASE_SLOP_PX;
+}
+
 const itemCls =
   'flex h-7 cursor-default items-center gap-2 rounded px-2 outline-none data-[disabled]:opacity-40 data-[highlighted]:bg-accent data-[highlighted]:text-accent-foreground';
 const contentCls =
@@ -181,6 +197,8 @@ function renderItems(items: MenuItem[], M: typeof ContextMenu | typeof DropdownM
         key={i}
         disabled={it.disabled}
         onSelect={it.onSelect}
+        // Radix skips its pick-on-release when this is default-prevented.
+        onPointerUp={(e) => isOpeningRelease(e) && e.preventDefault()}
         className={cn(itemCls, it.danger && 'text-danger')}
       >
         <span className="flex w-4 justify-center">{it.icon}</span>
@@ -209,7 +227,14 @@ export function ContextMenuWrap({
         onOpenChange?.(o);
       }}
     >
-      <ContextMenu.Trigger asChild>{children}</ContextMenu.Trigger>
+      <ContextMenu.Trigger
+        asChild
+        onContextMenu={(e) => {
+          menuOpenedAt = { x: e.clientX, y: e.clientY };
+        }}
+      >
+        {children}
+      </ContextMenu.Trigger>
       <ContextMenu.Portal>
         <ContextMenu.Content
           className={contentCls}
