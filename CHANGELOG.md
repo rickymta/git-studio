@@ -2,6 +2,14 @@
 
 Các thay đổi đáng chú ý của GitStudio. File này do `pnpm release` cập nhật.
 
+## v1.0.9 - 2026-12-07
+
+Thay đổi từ v1.0.8.
+
+- fix(menus): a right-click on macOS no longer runs the item under the pointer (5384328)
+- feat(ui): 10% smaller interface at the default 100% (34f4b9c)
+- docs(readme): introduce GitStudio and every feature, with screenshots (e431c98)
+
 ## v1.0.8 - 2026-12-04
 
 Thay đổi từ v1.0.7.
