@@ -1508,7 +1508,7 @@ dependencies = [
 
 [[package]]
 name = "gitstudio"
-version = "1.0.9"
+version = "1.0.10"
 dependencies = [
  "axum",
  "gitstudio-core",
@@ -1524,7 +1524,7 @@ dependencies = [
 
 [[package]]
 name = "gitstudio-core"
-version = "1.0.9"
+version = "1.0.10"
 dependencies = [
  "base64 0.22.1",
  "chardetng",
@@ -1542,7 +1542,7 @@ dependencies = [
 
 [[package]]
 name = "gitstudio-overlay-win"
-version = "1.0.9"
+version = "1.0.10"
 dependencies = [
  "serde",
  "serde_json",
@@ -1553,7 +1553,7 @@ dependencies = [
 
 [[package]]
 name = "gitstudio-webview-win"
-version = "1.0.9"
+version = "1.0.10"
 dependencies = [
  "webview2-com",
  "windows-core",

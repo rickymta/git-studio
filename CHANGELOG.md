@@ -2,6 +2,12 @@
 
 Các thay đổi đáng chú ý của GitStudio. File này do `pnpm release` cập nhật.
 
+## v1.0.10 - 2026-12-28
+
+Thay đổi từ v1.0.9.
+
+- fix(app): recover when WebView2 dies instead of leaving a blank window (f5f64f3)
+
 ## v1.0.9 - 2026-12-07
 
 Thay đổi từ v1.0.8.
