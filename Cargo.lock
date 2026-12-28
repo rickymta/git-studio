@@ -1512,6 +1512,7 @@ version = "1.0.9"
 dependencies = [
  "axum",
  "gitstudio-core",
+ "gitstudio-webview-win",
  "serde_json",
  "tauri",
  "tauri-build",
@@ -1547,6 +1548,14 @@ dependencies = [
  "serde_json",
  "tempfile",
  "windows",
+ "windows-core",
+]
+
+[[package]]
+name = "gitstudio-webview-win"
+version = "1.0.9"
+dependencies = [
+ "webview2-com",
  "windows-core",
 ]
 

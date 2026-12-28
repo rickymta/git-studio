@@ -1,6 +1,7 @@
 //! GitStudio core: everything the UI calls goes through [`dispatch`], so the Tauri shell and the
 //! dev HTTP bridge share one command surface.
 
+pub mod crash_log;
 pub mod credentials;
 pub mod error;
 pub mod git;
@@ -188,6 +189,10 @@ pub async fn dispatch(cmd: &str, args: Value) -> Result<Value> {
             .await
             .map_err(|e| Error::Invalid(e.to_string()))??;
             json!({ "installed": shell_menu::installed() })
+        }
+        "app.logCrash" => {
+            crash_log::append(&arg::<String>(a, "source")?, &arg::<String>(a, "detail")?)?;
+            return done();
         }
         "state.load" => Value::Object(history::state_load()),
         "state.set" => {

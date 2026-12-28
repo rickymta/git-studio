@@ -1,0 +1,19 @@
+[package]
+name = "gitstudio-webview-win"
+description = "Tells the shell when one of WebView2's processes dies (Windows only)."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+publish = false
+
+# The versions tauri itself uses: the controller it hands over is one of their types.
+[target.'cfg(windows)'.dependencies]
+webview2-com = "0.39.1"
+windows-core = "0.62.2"
+
+# WebView2 is COM, so FFI by nature: this crate opts out of the workspace's
+# `unsafe_code = "forbid"` to keep the shell free of it; every unsafe block is commented.
+[lints.clippy]
+all = { level = "warn", priority = -1 }

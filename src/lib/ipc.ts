@@ -105,6 +105,8 @@ export const api = {
     call<T.OverlayInfo>('overlay.disable', { resourceDir }),
   overlayRefresh: () => call<{ repos: number }>('overlay.refresh'),
   overlayRestartFileManager: () => call<null>('overlay.restartFileManager'),
+  /** Keep an interface crash in crashes.jsonl, next to settings.json. */
+  logCrash: (source: string, detail: string) => call<null>('app.logCrash', { source, detail }),
   stateSet: (changes: Record<string, string | null>) => call<null>('state.set', { changes }),
   compareWithWorktree: (repo: string, hash: string) =>
     call<T.FileChange[]>('repo.compare', { repo, hash }),

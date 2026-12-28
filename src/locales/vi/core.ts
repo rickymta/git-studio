@@ -224,6 +224,10 @@ export const core: Record<string, string> = {
   'Could not load settings': 'Không thể tải cài đặt',
   'Could not open repository': 'Không thể mở repository',
   'Something went wrong': 'Đã xảy ra lỗi',
+  'GitStudio could not show this screen': 'GitStudio không hiển thị được màn hình này',
+  'Your repositories are not affected. Reload to carry on; if it happens again, please report it from Help.':
+    'Các repository của bạn không bị ảnh hưởng. Hãy tải lại để tiếp tục; nếu lỗi lặp lại, vui lòng báo qua mục Trợ giúp.',
+  'Reload GitStudio': 'Tải lại GitStudio',
   'Refresh failed': 'Làm mới thất bại',
   'Could not load commit': 'Không thể tải commit',
   'Could not load diff': 'Không thể tải diff',

@@ -3,6 +3,12 @@
 use serde_json::Value;
 use tauri::{Manager, PhysicalPosition, PhysicalSize};
 
+#[cfg(any(windows, test))]
+mod recovery;
+
+/// Label of the one window (tauri.conf.json).
+const MAIN: &str = "main";
+
 /// Share of the screen the main window covers when the app starts.
 const START_FRACTION: f64 = 0.85;
 
@@ -33,7 +39,7 @@ fn fit_to_screen(window: &tauri::WebviewWindow) -> tauri::Result<()> {
 /// instead of opening another window).
 #[cfg(all(desktop, not(debug_assertions)))]
 fn focus_main(app: &tauri::AppHandle) {
-    if let Some(window) = app.get_webview_window("main") {
+    if let Some(window) = app.get_webview_window(MAIN) {
         let _ = window.unminimize();
         let _ = window.show();
         let _ = window.set_focus();
@@ -74,7 +80,9 @@ pub fn run() {
                     std::thread::sleep(gitstudio_core::overlay::INTERVAL);
                 }
             });
-            if let Some(window) = app.get_webview_window("main") {
+            if let Some(window) = app.get_webview_window(MAIN) {
+                #[cfg(windows)]
+                recovery::watch(&window);
                 if fit_to_screen(&window).is_err() {
                     let _ = window.show();
                 }
@@ -82,8 +90,20 @@ pub fn run() {
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![call])
-        .run(tauri::generate_context!())
-        .expect("error while running GitStudio");
+        .build(tauri::generate_context!())
+        .expect("error while running GitStudio")
+        .run(|_app, _event| {
+            // Closing the last window quits, unless it is being replaced after a crash.
+            #[cfg(windows)]
+            if let tauri::RunEvent::ExitRequested {
+                code: None, api, ..
+            } = _event
+            {
+                if recovery::keeps_running() {
+                    api.prevent_exit();
+                }
+            }
+        });
 }
 
 #[cfg(test)]
