@@ -1,5 +1,5 @@
 [workspace]
-members = ["src-tauri", "crates/gitstudio-core", "crates/gitstudio-overlay-win"]
+members = ["src-tauri", "crates/gitstudio-core", "crates/gitstudio-overlay-win", "crates/gitstudio-webview-win"]
 resolver = "3"
 
 [workspace.package]

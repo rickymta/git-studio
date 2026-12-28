@@ -32,6 +32,9 @@ axum = { workspace = true, optional = true }
 [target.'cfg(any(target_os = "macos", windows, target_os = "linux"))'.dependencies]
 tauri-plugin-single-instance = "2.4.5"
 
+[target.'cfg(windows)'.dependencies]
+gitstudio-webview-win = { path = "../crates/gitstudio-webview-win" }
+
 [features]
 custom-protocol = ["tauri/custom-protocol"]
 # Debug-only HTTP bridge so the UI can run in a plain browser against the real backend.

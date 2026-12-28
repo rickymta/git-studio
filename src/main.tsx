@@ -7,13 +7,15 @@ import { hydrateUiState } from './lib/persist';
 // ui-state.json is restored into localStorage before the app (and its stores) load.
 async function start() {
   await hydrateUiState();
-  const [{ App }, { t }, { toast }, { loadActivity }, { TextContextMenu }] = await Promise.all([
-    import('./app/App'),
-    import('./lib/i18n'),
-    import('./stores/ui'),
-    import('./stores/activity'),
-    import('./components/TextContextMenu'),
-  ]);
+  const [{ App }, { t }, { toast }, { loadActivity }, { TextContextMenu }, { CrashBoundary }] =
+    await Promise.all([
+      import('./app/App'),
+      import('./lib/i18n'),
+      import('./stores/ui'),
+      import('./stores/activity'),
+      import('./components/TextContextMenu'),
+      import('./app/CrashScreen'),
+    ]);
   void loadActivity().then((stats) => {
     if (stats && stats.level !== 'ok')
       toast(
@@ -32,11 +34,17 @@ async function start() {
 
   createRoot(document.getElementById('root')!).render(
     <StrictMode>
-      <App />
-      {/* The webview's own right-click menu replaced by one in GitStudio's style. */}
-      <TextContextMenu />
+      <CrashBoundary>
+        <App />
+        {/* The webview's own right-click menu replaced by one in GitStudio's style. */}
+        <TextContextMenu />
+      </CrashBoundary>
     </StrictMode>,
   );
 }
 
-void start();
+// Nothing is on screen yet if this fails: say so rather than leave a blank window.
+start().catch(async (error: unknown) => {
+  const { CrashScreen } = await import('./app/CrashScreen');
+  createRoot(document.getElementById('root')!).render(<CrashScreen error={error} />);
+});
